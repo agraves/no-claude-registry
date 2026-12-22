@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>No Claude · Exemption registry</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f7f7f0;color:#162e2b;margin:0;font:17px/1.55 system-ui,sans-serif}
+main{width:min(760px,89%);margin:clamp(28px,6vh,76px) auto}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header,footer{border-top:1px solid #9daea3;padding-top:14px}
+header{border-width:3px;border-color:#183e37;font-size:15px}
+b{display:flex;align-items:center;gap:10px}
+b:before{content:"";width:13px;height:13px;border:3px solid #046451;border-radius:50%;background:linear-gradient(135deg,transparent 41%,#046451 42% 58%,transparent 59%)}
+h1{font:normal clamp(2.3rem,7.2vw,4.5rem)/1.05 Georgia,serif;letter-spacing:-.05em;margin:54px 0 16px}
+code,small,pre{font:14px/1.6 ui-monospace,monospace}
+section{margin:32px 0;background:#e4efe8;padding:clamp(20px,4vw,34px);border-left:4px solid #156653}
+h2{font-size:clamp(23px,4vw,32px);line-height:1.2;letter-spacing:-.03em;margin:0}
+p{margin:10px 0}
+#status{display:block;margin-top:22px;font-weight:600;font-size:14px}
+#status[data-state=valid]{color:#08604a}
+#status[data-state=error]{color:#8b3017}
+h3{margin:36px 0 8px;font-size:18px}
+pre{background:#fff;border:1px solid #d8ded6;padding:18px;overflow-wrap:anywhere;white-space:pre-wrap}
+a{color:#075f53;text-underline-offset:4px}
+nav{justify-content:flex-start;column-gap:24px;font-size:15px}
+footer{margin-top:40px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<header><b>No Claude</b><small>License v1.3</small></header>
+<h1>Exemption registry</h1>
+<p>Project <code>license-demo</code></p>
+<section>
+<h2>No exemptions issued</h2>
+<p>The signed list is empty. No person or organization has an exemption under this registry.</p>
+<span role="status" id="status">Signature unverified</span>
+</section>
+<nav aria-label="Registry files">
+<a href="exemptions.json">Manifest (JSON)</a>
+<a href="exemptions.json.sig" download>Signature (64 bytes)</a>
+<a href="public-key.pem" download>Public key (PEM)</a>
+</nav>
+<h3>Independent verification</h3>
+<p>Compare the Ed25519 key below with the key in the project's LICENSE.
+Run <code>./verify-registry</code> from the project to check the published JSON against that local key.</p>
+<pre id="key">-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEADa3A7RNbP3LkKnOYWKzCEfRJEmpp+/QhqY9dM/cJ5sM=
+-----END PUBLIC KEY-----</pre>
+<footer>Only the exact JSON file is signed.<a href="https://github.com/agraves/no-claude-registry">View source ↗</a></footer>
+</main>
+<script>
+async function check() {
+  const status = document.querySelector('#status');
+  status.textContent = 'Checking the signature…';
+  try {
+    const files = await Promise.all(['exemptions.json', 'exemptions.json.sig'].map(async path => {
+      const response = await fetch(path, {cache: 'no-store', redirect: 'error'});
+      if (!response.ok) throw Error();
+      return response.arrayBuffer();
+    }));
+    const [data, signature] = files;
+    const spki = document.querySelector('#key').textContent.split('\n')[1];
+    const key = await crypto.subtle.importKey('spki', Uint8Array.from(atob(spki), c => c.charCodeAt(0)), 'Ed25519', false, ['verify']);
+    if (!await crypto.subtle.verify('Ed25519', key, signature, data)) throw Error();
+    const record = JSON.parse(new TextDecoder().decode(data));
+    if (record.project !== 'license-demo' || record.version !== '1.3' ||
+        record.license !== 'No Claude' || !Array.isArray(record.exemptions) ||
+        record.exemptions.length !== 0) throw Error();
+    status.textContent = '✓ Signature verified against the displayed key';
+    status.dataset.state = 'valid';
+  } catch {
+    status.textContent = 'Verification unavailable or failed. No permission is granted.';
+    status.dataset.state = 'error';
+  }
+}
+check();
+</script>
+</body>
+</html>
