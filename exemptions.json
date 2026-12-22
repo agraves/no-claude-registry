@@ -1,6 +1,13 @@
 {
   "license": "No Claude",
-  "version": "1.3",
+  "version": "1.4",
   "project": "license-demo",
-  "exemptions": []
+  "claude_exemptions": [],
+  "authorized_relicensors": [],
+  "authorized_amendments": [],
+  "authorized_waivers": [],
+  "authorized_superseding_licenses": [],
+  "authorized_registry_replacements": [],
+  "authorized_signing_key_replacements": [],
+  "authorized_delegations": []
 }

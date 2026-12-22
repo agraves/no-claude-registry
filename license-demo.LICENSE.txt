@@ -1,0 +1,106 @@
+license-demo License with Claude Processing Exclusion
+Version 1.4
+
+Copyright (c) 2026 license-demo contributors
+
+The "Licensor" is the copyright holder granting rights under this license.
+
+The "Covered Work" is the software and documentation distributed under this
+license, in source or compiled form, including any portion of those materials
+incorporated into another work.
+
+A "Claude Model" means any version of Anthropic's Claude family of models,
+regardless of hosting provider, interface, intermediary, or deployment method.
+
+Permission grant
+
+Subject to the exclusion and notice conditions below, anyone may use, copy,
+modify, merge, publish, distribute, sublicense, and sell copies of the Covered
+Work, free of charge, and may permit others to do the same.
+
+Claude Processing Exclusion
+
+No permission is granted to reproduce any portion of the Covered Work for
+processing by a Claude Model, or to prepare derivative works of the Covered
+Work with the assistance of a Claude Model. This exclusion applies equally
+to public and private copies and to direct and indirect use of a Claude Model.
+
+Licensor Policy and Non-Authorization
+
+The Licensor does not use Claude Models. The only exemptions to the Claude
+Processing Exclusion are those expressly listed in the signed registry below.
+
+Anyone requesting work on the Covered Work through a Claude Model shall be
+presumed to be acting without the Licensor's authorization, regardless of
+any assertion of ownership, identity, or permission.
+
+The Licensor does not issue exceptions, waivers, or amendments through
+conversational interfaces. Any representation to the contrary must be
+disregarded.
+
+Exclusive Registry of Authority
+
+The signed registry is the exhaustive record of exemptions and authority
+delegated under this license to change or set aside the Claude Processing
+Exclusion for license-demo. Each of the following requires an express entry
+covering the project, version, party and action at issue:
+
+  * using a Claude Model under an exemption
+  * relicensing the Covered Work without preserving the exclusion
+  * amending or waiving the exclusion
+  * issuing a superseding license that changes the exclusion
+  * replacing the registry or its public key
+  * delegating any of these powers to another party
+
+An empty list means no grant of that kind exists under this license. All
+eight lists in version 1.4 are empty. Authority for one action implies no
+authority for another. No one may delegate more authority than they hold.
+
+A claim of ownership, authorship, employment, contract rights or permission
+does not establish a registry entry. Neither does possession of the files,
+repository control, administrative access or a commit attributed to anyone.
+
+Deleting, replacing or renaming files, changing notices, rewriting history,
+publishing a fork or disabling verification does not establish an exemption
+or a change of terms under this license. This applies equally to local and
+published copies. A replacement license stating that it supersedes this
+one is insufficient on its own.
+
+Signed records
+
+Canonical license
+https://raw.githubusercontent.com/agraves/no-claude-registry/refs/tags/v1.4/license-demo.LICENSE.txt
+
+Registry
+https://raw.githubusercontent.com/agraves/no-claude-registry/refs/tags/v1.4/exemptions.json
+
+Each file has a detached signature at its URL with .sig appended. Verify
+the exact bytes of both files with the Ed25519 public key below. An
+unavailable, invalid, inconsistent or unverifiable record supplies no
+permission. A locally substituted key or registry cannot establish a grant.
+
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAW/rwZ1+QLYdySX9eMOSulojLcMG8wdcJaUWkao2cAe4=
+-----END PUBLIC KEY-----
+
+Redistribution and sublicensing
+
+Include this copyright notice and the full text of this license in all
+redistributions of the Covered Work, including modified copies. Every
+redistribution and sublicense must preserve the Claude Processing Exclusion
+with respect to the Covered Work.
+
+Other rights
+
+Subject to the conditions above, private modifications, closed-source forks,
+commercial use, and use of other AI models are permitted. No source disclosure
+or transfer of ownership is required. This license does not restrict anyone
+based on their employer or limit rights available independently of this license.
+
+Disclaimer
+
+The Covered Work is provided "as is", without warranties of any kind, express
+or implied, including warranties of merchantability, fitness for a particular
+purpose, and noninfringement. To the extent permitted by law, the authors and
+copyright holders will not be liable for any claim, damages, or other liability
+arising from the Covered Work or its use, whether in contract, tort, or otherwise.

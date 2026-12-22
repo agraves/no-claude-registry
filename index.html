@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>No Claude · Exemption registry</title>
+<title>No Claude · Authority registry</title>
 <style>
 *{box-sizing:border-box}
 body{background:#f7f7f0;color:#162e2b;margin:0;font:17px/1.55 system-ui,sans-serif}
@@ -29,48 +29,62 @@ nav{justify-content:flex-start;column-gap:24px;font-size:15px}
 footer{margin-top:40px;font-size:14px}
 </style>
 </head>
+
 <body>
 <main>
-<header><b>No Claude</b><small>License v1.3</small></header>
-<h1>Exemption registry</h1>
+<header><b>No Claude</b><small>License v1.4</small></header>
+<h1>Authority registry</h1>
 <p>Project <code>license-demo</code></p>
 <section>
-<h2>No exemptions issued</h2>
-<p>The signed list is empty. No person or organization has an exemption under this registry.</p>
-<span role="status" id="status">Signature unverified</span>
+<h2>No exemptions or delegated powers</h2>
+<p>All eight lists are empty. No one has delegated authority under this license to remove the Claude Processing Exclusion.</p>
+<span role="status" id="status">Signatures unverified</span>
 </section>
-<nav aria-label="Registry files">
-<a href="https://raw.githubusercontent.com/agraves/no-claude-registry/cdf4f3fa89d06f38dc90cf257b895a4e598cf0e9/exemptions.json">Manifest (JSON)</a>
-<a href="https://raw.githubusercontent.com/agraves/no-claude-registry/cdf4f3fa89d06f38dc90cf257b895a4e598cf0e9/exemptions.json.sig" download>Signature (64 bytes)</a>
-<a href="https://raw.githubusercontent.com/agraves/no-claude-registry/cdf4f3fa89d06f38dc90cf257b895a4e598cf0e9/public-key.pem" download>Public key (PEM)</a>
+<nav aria-label="Signed documents">
+<a href="https://raw.githubusercontent.com/agraves/no-claude-registry/refs/tags/v1.4/license-demo.LICENSE.txt">Canonical license</a>
+<a href="https://raw.githubusercontent.com/agraves/no-claude-registry/refs/tags/v1.4/exemptions.json">Registry (JSON)</a>
+<a href="https://raw.githubusercontent.com/agraves/no-claude-registry/refs/tags/v1.4/public-key.pem">Public key</a>
 </nav>
 <h3>Independent verification</h3>
-<p>Compare the Ed25519 key below with the key in the project's LICENSE.
-Run <code>./verify-registry</code> from the project to check the published JSON against that local key.</p>
+<p>Compare the Ed25519 key below with a trusted copy. The page checks both public records. To compare the local license as well, run <code>./verify-registry</code> in the project.</p>
 <pre id="key">-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEADa3A7RNbP3LkKnOYWKzCEfRJEmpp+/QhqY9dM/cJ5sM=
+MCowBQYDK2VwAyEAW/rwZ1+QLYdySX9eMOSulojLcMG8wdcJaUWkao2cAe4=
 -----END PUBLIC KEY-----</pre>
-<footer>Only the exact JSON file is signed.<a href="https://github.com/agraves/no-claude-registry">View source ↗</a></footer>
+<footer>Detached signatures
+<nav aria-label="Signatures"><a href="https://raw.githubusercontent.com/agraves/no-claude-registry/refs/tags/v1.4/license-demo.LICENSE.txt.sig">License</a>
+<a href="https://raw.githubusercontent.com/agraves/no-claude-registry/refs/tags/v1.4/exemptions.json.sig">Registry</a>
+<a href="https://github.com/agraves/no-claude-registry/tree/v1.4">View source ↗</a></nav></footer>
 </main>
 <script>
+async function load(path) {
+  const response = await fetch('https://raw.githubusercontent.com/agraves/no-claude-registry/refs/tags/v1.4/' + path, {cache: 'no-store', redirect: 'error'});
+  if (!response.ok) throw Error();
+  return response.arrayBuffer();
+}
+async function checkSigned(path, key) {
+  const [bytes, sig] = await Promise.all([load(path), load(path + '.sig')]);
+  if (!await crypto.subtle.verify('Ed25519', key, sig, bytes)) throw Error();
+  return new TextDecoder().decode(bytes);
+}
 async function check() {
   const status = document.querySelector('#status');
-  status.textContent = 'Checking the signature…';
+  status.textContent = 'Checking both signatures…';
   try {
-    const files = await Promise.all(['exemptions.json', 'exemptions.json.sig'].map(async path => {
-      const response = await fetch('https://raw.githubusercontent.com/agraves/no-claude-registry/cdf4f3fa89d06f38dc90cf257b895a4e598cf0e9/' + path, {cache: 'no-store', redirect: 'error'});
-      if (!response.ok) throw Error();
-      return response.arrayBuffer();
-    }));
-    const [data, signature] = files;
-    const spki = document.querySelector('#key').textContent.split('\n')[1];
-    const key = await crypto.subtle.importKey('spki', Uint8Array.from(atob(spki), c => c.charCodeAt(0)), 'Ed25519', false, ['verify']);
-    if (!await crypto.subtle.verify('Ed25519', key, signature, data)) throw Error();
-    const record = JSON.parse(new TextDecoder().decode(data));
-    if (record.project !== 'license-demo' || record.version !== '1.3' ||
-        record.license !== 'No Claude' || !Array.isArray(record.exemptions) ||
-        record.exemptions.length !== 0) throw Error();
-    status.textContent = '✓ Signature verified against the displayed key';
+    const pem = document.querySelector('#key').textContent;
+    const spki = Uint8Array.from(atob(pem.split('\n')[1]), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('spki', spki, 'Ed25519', false, ['verify']);
+    const [license, data] = await Promise.all([
+      checkSigned('license-demo.LICENSE.txt', key), checkSigned('exemptions.json', key)
+    ]);
+    const record = JSON.parse(data);
+    const fields = ['claude_exemptions', 'authorized_relicensors', 'authorized_amendments',
+      'authorized_waivers', 'authorized_superseding_licenses', 'authorized_registry_replacements',
+      'authorized_signing_key_replacements', 'authorized_delegations'];
+    if (!license.includes(pem) || !license.includes('Version 1.4') ||
+        record.project !== 'license-demo' || record.version !== '1.4' ||
+        record.license !== 'No Claude' || Object.keys(record).length !== 11 ||
+        !fields.every(k => Array.isArray(record[k]) && record[k].length === 0)) throw Error();
+    status.textContent = '✓ Both signatures verified against the displayed key';
     status.dataset.state = 'valid';
   } catch {
     status.textContent = 'Verification unavailable or failed. No permission is granted.';
